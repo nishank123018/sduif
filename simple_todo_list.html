@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple To-Do List</title>
+  <style>
+    /* Basic page styling */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+      color: #263238;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      color: #2457a6;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #taskInput {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    #addButton {
+      background: #2457a6;
+      color: white;
+    }
+
+    #addButton:hover {
+      background: #194481;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 22px 0 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 8px;
+      border-bottom: 1px solid #e5eaf0;
+    }
+
+    li span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    li.completed span {
+      text-decoration: line-through;
+      color: #7b8794;
+    }
+
+    .delete-button {
+      background: #ffe8e8;
+      color: #b42318;
+    }
+
+    .delete-button:hover {
+      background: #ffd2d2;
+    }
+
+    #emptyMessage {
+      text-align: center;
+      color: #7b8794;
+      margin: 24px 0 4px;
+    }
+
+    .help {
+      margin: 18px 0 0;
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>My To-Do List</h1>
+
+    <div class="input-row">
+      <input
+        type="text"
+        id="taskInput"
+        placeholder="Enter a task..."
+        aria-label="New task"
+      >
+      <button id="addButton">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+    <p id="emptyMessage">No tasks yet. Add your first task!</p>
+    <p class="help">Tip: Press Enter to add a task. Your tasks stay saved in this browser.</p>
+  </main>
+
+  <script>
+    // Get the HTML elements we need.
+    const taskInput = document.getElementById("taskInput");
+    const addButton = document.getElementById("addButton");
+    const taskList = document.getElementById("taskList");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    // Load saved tasks from the browser, or start with an empty list.
+    let tasks = JSON.parse(localStorage.getItem("todoTasks")) || [];
+
+    // Save the current tasks in the browser.
+    function saveTasks() {
+      localStorage.setItem("todoTasks", JSON.stringify(tasks));
+    }
+
+    // Display all tasks on the page.
+    function renderTasks() {
+      taskList.innerHTML = "";
+
+      tasks.forEach(function(task, index) {
+        const listItem = document.createElement("li");
+
+        if (task.completed) {
+          listItem.classList.add("completed");
+        }
+
+        // Checkbox to mark a task as complete.
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", "Mark task complete");
+        checkbox.addEventListener("change", function() {
+          tasks[index].completed = checkbox.checked;
+          saveTasks();
+          renderTasks();
+        });
+
+        // Task text.
+        const taskText = document.createElement("span");
+        taskText.textContent = task.text;
+
+        // Button to delete a task.
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-button";
+        deleteButton.addEventListener("click", function() {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        });
+
+        listItem.appendChild(checkbox);
+        listItem.appendChild(taskText);
+        listItem.appendChild(deleteButton);
+        taskList.appendChild(listItem);
+      });
+
+      emptyMessage.style.display = tasks.length === 0 ? "block" : "none";
+    }
+
+    // Add a new task when the user clicks the Add Task button.
+    function addTask() {
+      const text = taskInput.value.trim();
+
+      if (text === "") {
+        alert("Please enter a task first.");
+        taskInput.focus();
+        return;
+      }
+
+      tasks.push({
+        text: text,
+        completed: false
+      });
+
+      saveTasks();
+      renderTasks();
+      taskInput.value = "";
+      taskInput.focus();
+    }
+
+    addButton.addEventListener("click", addTask);
+
+    // Also allow the Enter key to add a task.
+    taskInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    // Show saved tasks when the page first opens.
+    renderTasks();
+  </script>
+</body>
+</html>
